@@ -1,11 +1,15 @@
-SAKURA — Android project starter
+SAKURA VPN — Android VPN client powered by sing-box libbox.
 
 В проекте:
-- HTML-интерфейс в Android WebView
-- Kotlin MainActivity с мостом Sakura для кнопки подключения
-- объявлена Android VpnService и запрашивается системное разрешение
-- GitHub Actions автоматически собирает тестовый APK
+- сохранён розовый интерфейс SAKURA;
+- подключена библиотека sing-box libbox Android 1.14.10;
+- добавлен Android VpnService с TUN-интерфейсом;
+- добавлен CommandServer и локальный импорт VLESS-ссылки;
+- генерируется конфигурация VLESS TLS/REALITY, TCP/WS/gRPC/HTTPUpgrade, DNS и маршрутов.
 
-ВАЖНО: это не готовый VPN-клиент. SakuraVpnService пока только оболочка: она не создаёт туннель, не обрабатывает трафик и не импортирует подписку OpenGate. Для реального VPN необходим совместимый сетевой движок и разрешённая конфигурация сервера.
+Сборка: Java 17 + Android SDK, команда gradle assembleDebug.
+APK: app/build/outputs/apk/debug/app-debug.apk
 
-Не помещайте приватную ссылку/ключ подписки в исходники, HTML, публичный репозиторий или логи. Не отправляйте токены в чат.
+ВАЖНО: это первая интеграция. Сборка APK не подтверждает, что VPN-туннель работает на реальном телефоне. Нужен отдельный тест на устройстве с корректным профилем. Не публикуй VLESS-ссылку, UUID или ключи в GitHub, чатах и логах.
+
+Лицензия: GPL-3.0-or-later. См. LICENSE и THIRD_PARTY_NOTICES.md.
