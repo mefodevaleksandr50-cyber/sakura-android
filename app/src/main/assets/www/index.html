@@ -12,7 +12,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 .card{position:relative;width:min(410px,calc(100% - 34px));padding:34px 26px 29px;text-align:center;border:1px solid #fff;border-radius:30px;background:#ffffff8a;backdrop-filter:blur(22px);box-shadow:0 25px 80px #bd789533,inset 0 1px #fff}
 .brand{font-family:"URW Chancery L","Apple Chancery","Segoe Script","Brush Script MT",cursive;font-size:22px;letter-spacing:.16em;font-weight:600;color:#d98bb1;text-shadow:0 2px 12px #f1c4d9}.flower{width:150px;height:150px;margin:26px auto 20px;display:grid;place-items:center;position:relative;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#f9dce9 60%,#efb8d0 100%);box-shadow:0 0 0 10px #fff5,0 15px 40px #d98db344,inset 0 0 25px #fff}.flower:before{content:"";position:absolute;inset:13px;border:1px solid #fff;border-radius:50%}.flower span{font-size:68px;filter:drop-shadow(0 8px 12px #bd6f9655);animation:float 4s ease-in-out infinite}
 h1{font-family:"URW Chancery L","Apple Chancery","Segoe Script","Brush Script MT",cursive;font-size:31px;letter-spacing:.01em;font-weight:600;color:#d786ad;text-shadow:0 3px 14px #f0c5d9;margin:0 0 7px}.hint{margin:0 0 25px;color:#d18bad;font-size:15px}
-select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;background:#fff9fc;color:#c27d9f;font-size:14px;outline:none;margin-bottom:14px}
+select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;background:#fff9fc;color:#c27d9f;font-size:14px;outline:none;margin-bottom:14px}.profile{margin-top:16px;text-align:left}.profile summary{cursor:pointer;text-align:center;color:#c978a0;font-size:13px;padding:8px}.profile textarea{width:100%;min-height:84px;resize:vertical;border:1px solid #efd0df;border-radius:13px;padding:12px;background:#fff9fc;color:#9e6682;font:12px monospace;outline:none}.small{width:100%;margin-top:8px;border:1px solid #e8bfd2;border-radius:12px;padding:11px;background:#fff8fc;color:#bd7397;font-weight:600}.note{font:12px/1.45 Arial,sans-serif;color:#b77a98;text-align:center;margin:8px 0 0}
 .connect{width:100%;border:0;border-radius:16px;padding:17px;color:#fffafd;font-size:15px;font-weight:700;letter-spacing:.08em;background:linear-gradient(135deg,#e9a4c2,#c96e99);box-shadow:0 12px 26px #d77fa344;cursor:pointer;transition:.2s}.connect:active{transform:scale(.98)}
 .state{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:8px;color:#cf8cad;font-size:13px}.led{width:7px;height:7px;border-radius:50%;background:#d79ab6;box-shadow:0 0 10px #d79ab6}
 .dew{position:absolute;width:8px;height:12px;border-radius:70% 30% 65% 35%;background:linear-gradient(135deg,#fff,#d5f3f5);box-shadow:0 0 12px #fff}.d1{top:29%;right:25%}.d2{bottom:25%;left:25%}
@@ -33,16 +33,31 @@ select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;
     <option value="nl">🇳🇱 Нидерланды · не настроен</option>
   </select>
   <button class="connect" id="connect" type="button">ПОДКЛЮЧИТЬСЯ</button>
+  <details class="profile"><summary>Импорт профиля (предварительная проверка)</summary><textarea id="profileInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь конфигурацию сюда только на своём устройстве"></textarea><button class="small" id="checkProfile" type="button">ПРОВЕРИТЬ ФОРМАТ</button><p class="note">Проверка выполняется только в памяти приложения. Профиль не отправляется и не сохраняется. Само подключение пока недоступно.</p></details>
   <div class="state" id="state"><span class="led"></span><span id="statusText">VPN-движок не подключён</span></div>
 </main>
 <script>
 const button=document.getElementById('connect'),statusText=document.getElementById('statusText');
+const profileInput=document.getElementById('profileInput');
 let permissionRequested=false;
 window.sakuraStatus=function(message){
   statusText.textContent=message;
   button.textContent='ПОДКЛЮЧИТЬСЯ';
   permissionRequested=false;
 };
+document.getElementById('checkProfile').addEventListener('click',()=>{
+  const raw=profileInput.value.trim();
+  try {
+    if(!raw.startsWith('vless://')) throw new Error('Ожидается VLESS-профиль');
+    const parsed=new URL(raw);
+    const uuid=parsed.username;
+    if(!parsed.hostname || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) throw new Error('Не удалось распознать адрес или идентификатор');
+    profileInput.value='';
+    statusText.textContent='Формат профиля проверен · движок ещё не подключён';
+  } catch(e) {
+    statusText.textContent=e.message || 'Неверный формат профиля';
+  }
+});
 button.addEventListener('click',()=>{
   if(permissionRequested)return;
   if(window.Sakura && typeof Sakura.requestConnection==='function'){
