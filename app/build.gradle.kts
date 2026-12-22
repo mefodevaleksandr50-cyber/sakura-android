@@ -9,10 +9,10 @@ android {
 
     defaultConfig {
         applicationId = "com.sakura.vpn"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1-core-preview"
     }
 
     compileOptions {
@@ -23,4 +23,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    // Official sing-box Android native core. Service/platform bridge is a separate integration step.
+    implementation("com.github.singbox-libbox:libbox-android:1.14.10")
 }
