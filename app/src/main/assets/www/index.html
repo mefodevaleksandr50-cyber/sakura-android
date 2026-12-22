@@ -13,8 +13,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background-ima
 .brand{font-family:"URW Chancery L","Apple Chancery","Segoe Script","Brush Script MT",cursive;font-size:22px;letter-spacing:.16em;font-weight:600;color:#d98bb1;text-shadow:0 2px 12px #f1c4d9}.flower{width:150px;height:150px;margin:26px auto 20px;display:grid;place-items:center;position:relative;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#f9dce9 60%,#efb8d0 100%);box-shadow:0 0 0 10px #fff5,0 15px 40px #d98db344,inset 0 0 25px #fff}.flower:before{content:"";position:absolute;inset:13px;border:1px solid #fff;border-radius:50%}.flower span{font-size:68px;filter:drop-shadow(0 8px 12px #bd6f9655);animation:float 4s ease-in-out infinite}
 h1{font-family:"URW Chancery L","Apple Chancery","Segoe Script","Brush Script MT",cursive;font-size:31px;letter-spacing:.01em;font-weight:600;color:#d786ad;text-shadow:0 3px 14px #f0c5d9;margin:0 0 7px}.hint{margin:0 0 25px;color:#d18bad;font-size:15px}
 select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;background:#fff9fc;color:#c27d9f;font-size:14px;outline:none;margin-bottom:14px}
-.connect{width:100%;border:0;border-radius:16px;padding:17px;color:#fffafd;font-size:15px;font-weight:700;letter-spacing:.08em;background:linear-gradient(135deg,#e9a4c2,#c96e99);box-shadow:0 12px 26px #d77fa344;cursor:pointer;transition:.2s}.connect:active{transform:scale(.98)}.connect.on{background:linear-gradient(135deg,#b88caf,#936a91)}
-.state{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:8px;color:#cf8cad;font-size:13px}.led{width:7px;height:7px;border-radius:50%;background:#d79ab6;box-shadow:0 0 10px #d79ab6}.state.active{color:#8d6681}.state.active .led{background:#75b99a;box-shadow:0 0 10px #75b99a}
+.connect{width:100%;border:0;border-radius:16px;padding:17px;color:#fffafd;font-size:15px;font-weight:700;letter-spacing:.08em;background:linear-gradient(135deg,#e9a4c2,#c96e99);box-shadow:0 12px 26px #d77fa344;cursor:pointer;transition:.2s}.connect:active{transform:scale(.98)}
+.state{margin-top:17px;display:flex;align-items:center;justify-content:center;gap:8px;color:#cf8cad;font-size:13px}.led{width:7px;height:7px;border-radius:50%;background:#d79ab6;box-shadow:0 0 10px #d79ab6}
 .dew{position:absolute;width:8px;height:12px;border-radius:70% 30% 65% 35%;background:linear-gradient(135deg,#fff,#d5f3f5);box-shadow:0 0 12px #fff}.d1{top:29%;right:25%}.d2{bottom:25%;left:25%}
 @keyframes float{50%{transform:translateY(-9px)}}@keyframes fall{0%{transform:translateY(-5vh) rotate(0)}100%{transform:translateY(110vh) rotate(300deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -28,22 +28,30 @@ select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;
   <h1>Private connection</h1>
   <p class="hint">Твоё тихое и безопасное пространство</p>
   <select id="server" aria-label="Выбор сервера">
-    <option value="pl">🇵🇱 Польша · скоро</option>
-    <option value="de">🇩🇪 Германия · скоро</option>
-    <option value="nl">🇳🇱 Нидерланды · скоро</option>
+    <option value="pl">🇵🇱 Польша · не настроен</option>
+    <option value="de">🇩🇪 Германия · не настроен</option>
+    <option value="nl">🇳🇱 Нидерланды · не настроен</option>
   </select>
   <button class="connect" id="connect" type="button">ПОДКЛЮЧИТЬСЯ</button>
-  <div class="state" id="state"><span class="led"></span><span>Сервер не подключён</span></div>
+  <div class="state" id="state"><span class="led"></span><span id="statusText">VPN-движок не подключён</span></div>
 </main>
 <script>
-const button=document.getElementById('connect'),state=document.getElementById('state');
+const button=document.getElementById('connect'),statusText=document.getElementById('statusText');
+let permissionRequested=false;
+window.sakuraStatus=function(message){
+  statusText.textContent=message;
+  button.textContent='ПОДКЛЮЧИТЬСЯ';
+  permissionRequested=false;
+};
 button.addEventListener('click',()=>{
+  if(permissionRequested)return;
   if(window.Sakura && typeof Sakura.requestConnection==='function'){
-    state.querySelector('span:last-child').textContent='Запрос разрешения Android…';
+    permissionRequested=true;
+    statusText.textContent='Запрос разрешения Android…';
     button.textContent='ПОДГОТОВКА';
     Sakura.requestConnection();
   } else {
-    state.querySelector('span:last-child').textContent='Откройте приложение SAKURA';
+    statusText.textContent='Откройте приложение SAKURA';
   }
 });
 </script>
