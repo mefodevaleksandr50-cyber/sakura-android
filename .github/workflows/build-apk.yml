@@ -21,6 +21,17 @@ jobs:
           java-version: '17'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Inspect libbox API
+        run: |
+          gradle --no-daemon :app:dependencies --configuration debugCompileClasspath >/dev/null
+          AAR=$(find ~/.gradle/caches/modules-2/files-2.1/com.github.singbox-libbox/libbox-android -name '*.aar' | head -n1)
+          echo "AAR=$AAR"
+          unzip -p "$AAR" classes.jar > /tmp/libbox-classes.jar
+          jar tf /tmp/libbox-classes.jar | grep -E '(^|/)(Libbox|SetupOptions|CommandServer|PlatformInterface|TunOptions|OverrideOptions|CommandServerHandler).*class$' | head -100
+          for C in io.nekohasekai.libbox.Libbox io.nekohasekai.libbox.SetupOptions io.nekohasekai.libbox.CommandServer io.nekohasekai.libbox.PlatformInterface io.nekohasekai.libbox.TunOptions io.nekohasekai.libbox.OverrideOptions; do
+            echo "===== $C ====="
+            javap -classpath /tmp/libbox-classes.jar "$C" 2>&1 || true
+          done
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
