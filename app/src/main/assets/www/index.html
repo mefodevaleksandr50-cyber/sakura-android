@@ -33,8 +33,8 @@ select{width:100%;padding:15px 16px;border:1px solid #efd0df;border-radius:15px;
     <option value="nl">🇳🇱 Нидерланды · не настроен</option>
   </select>
   <button class="connect" id="connect" type="button">ПОДКЛЮЧИТЬСЯ</button>
-  <details class="profile"><summary>Импорт профиля (предварительная проверка)</summary><textarea id="profileInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь конфигурацию сюда только на своём устройстве"></textarea><button class="small" id="checkProfile" type="button">ПРОВЕРИТЬ ФОРМАТ</button><p class="note">Проверка выполняется только в памяти приложения. Профиль не отправляется и не сохраняется. Само подключение пока недоступно.</p></details>
-  <div class="state" id="state"><span class="led"></span><span id="statusText">VPN-движок не подключён</span></div>
+  <details class="profile"><summary>Импорт VLESS-профиля</summary><textarea id="profileInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставь конфигурацию сюда только на своём устройстве"></textarea><button class="small" id="importProfile" type="button">ИМПОРТИРОВАТЬ ПРОФИЛЬ</button><p class="note">Ссылка сохраняется локально на устройстве. Не вставляй её в публичные чаты и не отправляй другим.</p></details>
+  <div class="state" id="state"><span class="led"></span><span id="statusText">Ожидает профиль</span></div>
 </main>
 <script>
 const button=document.getElementById('connect'),statusText=document.getElementById('statusText');
@@ -45,18 +45,13 @@ window.sakuraStatus=function(message){
   button.textContent='ПОДКЛЮЧИТЬСЯ';
   permissionRequested=false;
 };
-document.getElementById('checkProfile').addEventListener('click',()=>{
+document.getElementById('importProfile').addEventListener('click',()=>{
   const raw=profileInput.value.trim();
-  try {
-    if(!raw.startsWith('vless://')) throw new Error('Ожидается VLESS-профиль');
-    const parsed=new URL(raw);
-    const uuid=parsed.username;
-    if(!parsed.hostname || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) throw new Error('Не удалось распознать адрес или идентификатор');
-    profileInput.value='';
-    statusText.textContent='Формат профиля проверен · движок ещё не подключён';
-  } catch(e) {
-    statusText.textContent=e.message || 'Неверный формат профиля';
-  }
+  if(!raw.toLowerCase().startsWith('vless://')){statusText.textContent='Нужна VLESS-ссылка';return;}
+  if(!window.Sakura || typeof Sakura.importProfile!=='function'){statusText.textContent='Импорт доступен в приложении';return;}
+  const result=Sakura.importProfile(raw);
+  profileInput.value='';
+  statusText.textContent=result;
 });
 button.addEventListener('click',()=>{
   if(permissionRequested)return;
