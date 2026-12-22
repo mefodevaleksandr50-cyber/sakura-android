@@ -5,6 +5,8 @@ plugins {
 
 android {
     namespace = "com.sakura.vpn"
+
+    buildFeatures { buildConfig = true }
     compileSdk = 35
 
     defaultConfig {
