@@ -1,17 +1,19 @@
-# SAKURA VPN — sing-box core preview
+# SAKURA VPN — sing-box integration
 
-This branch adds the official prebuilt sing-box Android libbox dependency (v1.14.10) through JitPack.
+## Implemented in this revision
+- Native sing-box libbox Android 1.14.10 dependency.
+- Android foreground VpnService with TUN descriptor creation.
+- libbox SetupOptions and CommandServer lifecycle.
+- Local VLESS URI import, stored in private app preferences.
+- VLESS TLS/REALITY and TCP, WebSocket, gRPC, HTTPUpgrade config generation.
+- TUN DNS and automatic route configuration.
+- Existing pink SAKURA WebView retained and connected to the native bridge.
 
-## Current state
-- WebView interface is included.
-- Android VpnService permission flow is included.
-- The native sing-box library is declared as a Gradle dependency.
-- The app does NOT yet start libbox or pass packets through a tunnel.
+## Important implementation scope
+This is an initial SAKURA-specific libbox host adapter, not a full source-level port of every feature in the official sing-box Android client. The PlatformInterface adapter currently covers the TUN lifecycle and basic callbacks. Advanced interface monitoring, per-app routing, full notification callbacks, local DNS transport and several optional platform callbacks are not implemented. Supported VLESS URI variants depend on the parameters handled by the parser.
 
-## Remaining native integration
-A complete implementation still needs a foreground VPN service, libbox platform callbacks/TUN descriptor bridge, lifecycle/error handling, validated profile import, and end-to-end testing on a physical Android device.
+## Validation
+GitHub Actions compilation is the next check. A successful APK build does not prove a real tunnel works. The tunnel must be tested on a physical Android device using a valid profile; report the device model, Android version and the displayed error/status, but never share the full VLESS link or UUID.
 
-Do not insert subscription URLs, access tokens, or private server credentials into source code or Git history.
-
-## Compatibility and licensing
-libbox-android 1.14.10 documents Android minSdk 24 and ABIs arm64-v8a, armeabi-v7a, x86_64, x86. The library is GPL-3.0; distributing an app that bundles it requires meeting the applicable source and license obligations.
+## Licensing
+SAKURA is distributed under GPL-3.0-or-later. See LICENSE and THIRD_PARTY_NOTICES.md. The libbox Android artifact is provided by its upstream project through JitPack.
