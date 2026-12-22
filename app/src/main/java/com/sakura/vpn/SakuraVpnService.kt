@@ -8,7 +8,15 @@ import android.net.VpnService
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
-import io.nekohasekai.libbox.*
+import io.nekohasekai.libbox.CommandServer
+import io.nekohasekai.libbox.CommandServerHandler
+import io.nekohasekai.libbox.OverrideOptions
+import io.nekohasekai.libbox.PlatformInterface
+import io.nekohasekai.libbox.SetupOptions
+import io.nekohasekai.libbox.TunOptions
+import io.nekohasekai.libbox.WIFIState
+import io.nekohasekai.libbox.newCommandServer
+import io.nekohasekai.libbox.setup
 import org.json.JSONArray
 import org.json.JSONObject
 import java.lang.reflect.Proxy
@@ -133,14 +141,18 @@ class SakuraVpnService : VpnService() {
         check(VpnService.prepare(this) == null) { "Не выдано разрешение Android VPN" }
         val builder = Builder().setSession("SAKURA VPN").setMtu(options.mtu.coerceIn(1280, 9000))
         if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false)
-        options.inet4Address.forEach { builder.addAddress(it.address, it.prefix) }
-        options.inet6Address.forEach { builder.addAddress(it.address, it.prefix) }
-        options.dnsServerAddress.forEach { builder.addDnsServer(it) }
+        val inet4Address = options.inet4Address
+        val inet6Address = options.inet6Address
+        for (address in inet4Address) builder.addAddress(address.address, address.prefix)
+        for (address in inet6Address) builder.addAddress(address.address, address.prefix)
+        for (dnsServer in options.dnsServerAddress) builder.addDnsServer(dnsServer)
         if (options.autoRoute) {
-            options.inet4RouteRange.forEach { builder.addRoute(it.address, it.prefix) }
-            options.inet6RouteRange.forEach { builder.addRoute(it.address, it.prefix) }
-            if (options.inet4RouteRange.isEmpty() && options.inet4Address.isNotEmpty()) builder.addRoute("0.0.0.0", 0)
-            if (options.inet6RouteRange.isEmpty() && options.inet6Address.isNotEmpty()) builder.addRoute("::", 0)
+            val inet4Routes = options.inet4RouteRange
+            val inet6Routes = options.inet6RouteRange
+            for (route in inet4Routes) builder.addRoute(route.address, route.prefix)
+            for (route in inet6Routes) builder.addRoute(route.address, route.prefix)
+            if (inet4Routes.isEmpty() && inet4Address.isNotEmpty()) builder.addRoute("0.0.0.0", 0)
+            if (inet6Routes.isEmpty() && inet6Address.isNotEmpty()) builder.addRoute("::", 0)
         }
         val fd = builder.establish() ?: error("Android не создал TUN-интерфейс")
         tun?.close()
